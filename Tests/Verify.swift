@@ -10,6 +10,10 @@ enum Verify {
     static func main() async throws {
         setbuf(stdout, nil) // Keep completed checks visible if a later assertion terminates the process.
         let arguments = CommandLine.arguments
+        if arguments.count == 3, arguments[1] == "--backup-scale" {
+            try BackupRegression.verifyScale(in: URL(fileURLWithPath: arguments[2], isDirectory: true))
+            return
+        }
         guard arguments.count >= 4, (arguments.count - 4) % 3 == 0 else {
             fatalError("Usage: Verify fixture.inv demo.inv demo-arches.json [--reference scan reference.npy]...")
         }
@@ -40,6 +44,8 @@ enum Verify {
         try DICOMFixture.verify(in: working)
         try AuditRegression.verify(in: working, phantom: volume)
         try BackupFixture.verify(in: working, volume: volume)
+        try BackupRegression.verifyRelink(in: working)
+        try await BackupRegression.verifyConcurrentImport(in: working)
         await AuditRegression.verifyCancellation(file: fixtureURL, volume: volume)
         for index in stride(from: 4, to: arguments.count, by: 3) {
             let kind = arguments[index]

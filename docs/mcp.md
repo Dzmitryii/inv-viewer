@@ -60,7 +60,7 @@ The viewer returns the open image to the client only on request. A client can ha
 
 ## Repeat the demonstration
 
-1. Build/open 1.14.0 and choose **File → Open demo**. Use this authorized demo, not a private patient scan, for public captures.
+1. Build/open 1.14.1 and choose **File → Open demo**. Use this authorized demo, not a private patient scan, for public captures.
 2. Enable **Tools → Local MCP**. Configure the executable path above to the **same** app bundle. After upgrading or moving the app, restart/reconnect the MCP client so it launches that executable again.
 3. Ask your client: “Switch to MPR, show coronal slice 180, and return the image.” The expected sequence is:
 
@@ -87,7 +87,7 @@ python3 scripts/capture-demo.py \
   --demo-is-open
 ```
 
-The script checks the supplied bundle is version 1.14.0, build 21 before creating output or starting MCP. The destination must not already exist. The confirmation flag means you checked **Demo · clinical scan** on screen; matching dimensions alone cannot establish a study's identity. The script uses Python's standard library and the repository's stdio test client. It changes viewing state and saves local PNGs and a transcript. It does not create patients, measurements or bookmarks, and does not enable MCP. Capture private studies only under your own applicable permissions, outside public source trees.
+The script checks the supplied bundle is version 1.14.1, build 22 before creating output or starting MCP. The destination must not already exist. The confirmation flag means you checked **Demo · clinical scan** on screen; matching dimensions alone cannot establish a study's identity. The script uses Python's standard library and the repository's stdio test client. It changes viewing state and saves local PNGs and a transcript. It does not create patients, measurements or bookmarks, and does not enable MCP. Capture private studies only under your own applicable permissions, outside public source trees.
 
 ## Troubleshooting
 

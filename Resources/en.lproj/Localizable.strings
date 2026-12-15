@@ -241,6 +241,7 @@
 "Поддерживаются DICOM КТ с несжатыми монохромными данными." = "CT DICOM with uncompressed monochrome pixels is supported.";
 "Этот способ кодирования DICOM не поддерживается. Экспортируйте серию как несжатый Little Endian DICOM." = "This DICOM transfer syntax is unsupported. Export the series as uncompressed Little Endian DICOM.";
 "Файл DICOM повреждён или не содержит полный объём пикселей." = "The DICOM file is damaged or does not contain the complete pixel volume.";
+"Не удалось прочитать заголовок DICOM в файле «%@». Серия может быть неполной. Проверьте экспорт или выберите папку с полной серией." = "Could not read the DICOM header in “%@”. The series may be incomplete. Check the export or select a folder containing the complete series.";
 "Геометрия DICOM неполная, наклонная или неравномерная. Объём не открыт, чтобы сохранить корректный масштаб и стороны." = "The DICOM geometry is incomplete, oblique, or irregular. The volume cannot be opened with reliable scale and orientation.";
 "В этой папке нет подходящей серии DICOM." = "This folder contains no supported DICOM series.";
 "Выберите снимок INV, файл DICOM или папку экспорта КТ." = "Choose an INV scan, a DICOM file, or the CT export folder.";

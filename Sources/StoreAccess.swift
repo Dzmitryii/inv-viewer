@@ -20,22 +20,18 @@ enum StoreAccess {
 
     static func locked<T>(_ root: URL, _ body: () throws -> T) throws -> T {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        return try withFileLocks([root.appendingPathComponent(".store.lock")]) {
+        return try withFileLock(root.appendingPathComponent(".store.lock")) {
             try recoverUnlocked(root)
             return try body()
         }
     }
 
-    static func withFileLocks<T>(_ paths: [URL], _ body: () throws -> T) throws -> T {
-        var descriptors: [Int32] = []
-        defer { for descriptor in descriptors.reversed() { _ = close(descriptor) } }
-        for path in paths.sorted(by: { $0.path < $1.path }) {
-            try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let descriptor = open(path.path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
-            guard descriptor >= 0 else { throw error() }
-            descriptors.append(descriptor)
-            guard flock(descriptor, LOCK_EX) == 0 else { throw error() }
-        }
+    static func withFileLock<T>(_ path: URL, _ body: () throws -> T) throws -> T {
+        try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let descriptor = open(path.path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard descriptor >= 0 else { throw error() }
+        defer { _ = close(descriptor) }
+        guard flock(descriptor, LOCK_EX) == 0 else { throw error() }
         return try body()
     }
 
@@ -79,20 +75,12 @@ enum StoreAccess {
     static func commitUnlocked(_ updates: [Update], at root: URL) throws {
         guard !updates.isEmpty else { return }
         guard valid(updates) else { throw StudyStoreError.invalid }
-        try withFileLocks(updates.map { root.appendingPathComponent($0.path + ".lock") }) {
-            for update in updates {
-                guard try read(root.appendingPathComponent(update.path), limit: 16 * 1024 * 1024) == update.before else {
-                    throw StudyStoreError.changed
-                }
-            }
-            let journal = root.appendingPathComponent(".PendingImport.json")
-            let data = try JSONEncoder().encode(Journal(version: 1, updates: updates))
-            guard data.count <= 192 * 1024 * 1024 else { throw StudyStoreError.invalid }
-            try atomicWrite(data, to: journal)
-            try apply(updates, root: root)
-            guard unlink(journal.path) == 0 else { throw error() }
-            try syncDirectory(root)
-        }
+        try visit(updates, at: root, phase: .prepare)
+        let data = try JSONEncoder().encode(Journal(version: 1, updates: updates))
+        guard data.count <= 192 * 1024 * 1024 else { throw StudyStoreError.invalid }
+        let journal = root.appendingPathComponent(".PendingImport.json")
+        try atomicWrite(data, to: journal)
+        try finish(updates, at: root, journal: journal)
     }
 
     private static func recoverUnlocked(_ root: URL) throws {
@@ -100,14 +88,36 @@ enum StoreAccess {
         guard let data = try read(file, limit: 192 * 1024 * 1024) else { return }
         let journal = try JSONDecoder().decode(Journal.self, from: data)
         guard journal.version == 1, valid(journal.updates) else { throw StudyStoreError.invalid }
-        try withFileLocks(journal.updates.map { root.appendingPathComponent($0.path + ".lock") }) {
-            for update in journal.updates {
-                let current = try read(root.appendingPathComponent(update.path), limit: 16 * 1024 * 1024)
-                guard current == update.before || current == update.after else { throw StudyStoreError.changed }
+        // Reject a conflict anywhere in the journal before resuming any writes.
+        try visit(journal.updates, at: root, phase: .checkRecovery)
+        try finish(journal.updates, at: root, journal: file)
+    }
+
+    private static func finish(_ updates: [Update], at root: URL, journal: URL) throws {
+        try visit(updates, at: root, phase: .apply)
+        guard unlink(journal.path) == 0 else { throw error() }
+        try syncDirectory(root)
+    }
+
+    private enum Phase { case prepare, checkRecovery, apply }
+
+    // The root lock spans validation, journal preparation, all writes and cleanup.
+    // Acquire only one legacy document lock at a time. Recheck under that lock
+    // before each replacement so a legacy writer cannot be overwritten silently.
+    private static func visit(_ updates: [Update], at root: URL, phase: Phase) throws {
+        for update in updates {
+            let file = root.appendingPathComponent(update.path)
+            try withFileLock(file.appendingPathExtension("lock")) {
+                let current = try read(file, limit: 16 * 1024 * 1024)
+                guard current == update.before || (phase != .prepare && current == update.after) else {
+                    throw StudyStoreError.changed
+                }
+                // Replay the write even if the bytes match. A crash could have
+                // interrupted the directory sync after the previous rename.
+                if phase == .apply {
+                    try atomicWrite(update.after, to: file)
+                }
             }
-            try apply(journal.updates, root: root)
-            guard unlink(file.path) == 0 else { throw error() }
-            try syncDirectory(root)
         }
     }
 
@@ -116,10 +126,6 @@ enum StoreAccess {
             updates.allSatisfy { validPath($0.path) && $0.after.count <= 16 * 1024 * 1024 &&
                 ($0.before?.count ?? 0) <= 16 * 1024 * 1024 } &&
             updates.reduce(0) { $0 + $1.after.count + ($1.before?.count ?? 0) } <= 128 * 1024 * 1024
-    }
-
-    private static func apply(_ updates: [Update], root: URL) throws {
-        for update in updates { try atomicWrite(update.after, to: root.appendingPathComponent(update.path)) }
     }
 
     private static func syncDirectory(_ directory: URL) throws {

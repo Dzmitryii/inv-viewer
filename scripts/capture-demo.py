@@ -29,8 +29,8 @@ def main():
         parser.error(f"Cannot read app Info.plist: {error}")
     version = info.get("CFBundleShortVersionString")
     build = info.get("CFBundleVersion")
-    if (version, build) != ("1.14.0", "21"):
-        parser.error(f"Expected INV Viewer 1.14.0 (21); got {version} ({build})")
+    if (version, build) != ("1.14.1", "22"):
+        parser.error(f"Expected INV Viewer 1.14.1 (22); got {version} ({build})")
     args.out.mkdir(parents=True, exist_ok=False)
     client = Client(args.app / "Contents/MacOS/INVViewer")
     records = []
@@ -73,7 +73,7 @@ def main():
 
     try:
         client.send("initialize", {"protocolVersion": "2024-11-05",
-                    "capabilities": {}, "clientInfo": {"name": "inv-demo-capture", "version": "1.14.0"}})
+                    "capabilities": {}, "clientInfo": {"name": "inv-demo-capture", "version": version}})
         client.send("notifications/initialized", notification=True)
         state = action("get_state")
         assert state["loaded"] and state["dimensions"] == [400, 400, 300]

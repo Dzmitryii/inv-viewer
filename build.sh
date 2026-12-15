@@ -48,9 +48,10 @@ core=(Sources/StudyFile.swift Sources/Volume.swift Sources/DICOM.swift Sources/A
 xcrun clang "${clang_flags[@]}" -c Sources/JP2.c -o "$run/JP2.o"
 xcrun clang "${clang_flags[@]}" -c Tests/Fixture.c -o "$run/Fixture.o"
 xcrun swift-frontend "${swift_flags[@]}" -import-objc-header Tests/Fixture.h -module-name INVVerify \
-    "${core[@]}" Tests/Fixture.swift Tests/SyntheticStudy.swift Tests/DICOMFixture.swift Tests/AuditRegression.swift Tests/BackupFixture.swift Tests/VolumeRenderingFixture.swift Tests/Verify.swift -o "$run/Verify.o"
+    "${core[@]}" Tests/Fixture.swift Tests/SyntheticStudy.swift Tests/DICOMFixture.swift Tests/AuditRegression.swift Tests/BackupFixture.swift Tests/BackupRegression.swift Tests/VolumeRenderingFixture.swift Tests/Verify.swift -o "$run/Verify.o"
 xcrun clang "${link_flags[@]}" "$run/Verify.o" "$run/JP2.o" "$run/Fixture.o" "$archive" -o "$run/Verify"
 
+(ulimit -n 256; "$run/Verify" --backup-scale "$run/scale")
 stage="$run/INV Viewer.app"
 mkdir -p "$stage/Contents/MacOS" "$stage/Contents/Resources"
 /usr/bin/python3 scripts/prepare-demo.py docs/assets/demo-study.inv --verify

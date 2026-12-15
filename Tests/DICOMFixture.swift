@@ -84,6 +84,7 @@ enum DICOMFixture {
     }
 
     static func verify(in directory: URL) throws {
+        try verifyMissingHeaders(in: directory)
         let low: [UInt16] = [0, 1, 2, 3, 4, 5]
         let high: [UInt16] = [6, 7, 8, 9, 10, 11]
         let enhanced = try DICOM.decode(image(z: [1.3, 0], values: high + low))
@@ -147,6 +148,34 @@ enum DICOMFixture {
             .write(to: subfolder.appendingPathComponent("incompatible-member.dcm"))
         try reject(.transferSyntax) { try Volume.read(root, dicomSeries: series.dicomSeries) }
         print("PASS · DICOM geometry, nested discovery, projection filtering, explicit selection and incomplete-series rejection")
+    }
+
+    private static func verifyMissingHeaders(in directory: URL) throws {
+        let folder = directory.appendingPathComponent("damaged-series", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let files = ["first.DCM", "middle.dicom", "last.ima"].map { folder.appendingPathComponent($0) }
+        let frames = files.indices.map { image(z: [Double($0) * 1.3], values: Array(repeating: UInt16($0), count: 6)) }
+        for i in files.indices { try frames[i].write(to: files[i]) }
+        try Data("instructions".utf8).write(to: folder.appendingPathComponent("README"))
+        try Data().write(to: folder.appendingPathComponent("other.txt"))
+        let complete = try Volume.read(folder)
+        precondition(complete.depth == 3 && complete.spacing[2] == 1.3)
+        for i in files.indices {
+            var badSignature = frames[i]
+            badSignature[128] = 0
+            for invalid in [Data(), Data(frames[i].prefix(128)), badSignature] {
+                try invalid.write(to: files[i])
+                try reject(.unreadableMember(files[i].lastPathComponent)) { try Volume.read(folder) }
+            }
+            try frames[i].write(to: files[i])
+        }
+        try image(z: [1.3], values: Array(0...5), series: "1.2.3.999").write(to: folder.appendingPathComponent("other"))
+        try Data().write(to: files[1])
+        try reject(.unreadableMember("middle.dicom")) { try Volume.read(folder, dicomSeries: complete.dicomSeries) }
+        try frames[1].write(to: files[1])
+        let restored = try Volume.read(folder, dicomSeries: complete.dicomSeries)
+        precondition(restored.fingerprint == complete.fingerprint)
+        print("PASS · missing or invalid DICOM headers block incomplete stacks, including explicit series selection")
     }
 
     private static func reject(_ expected: DICOMError, _ read: () throws -> Volume) throws {

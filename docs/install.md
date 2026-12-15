@@ -1,10 +1,10 @@
 # Install on Mac
 
-INV Viewer 1.14.0 requires **macOS 14 or later**. Choose Apple menu → **About This Mac** to check your macOS version and whether your Mac has an Apple chip or an Intel processor.
+INV Viewer 1.14.1 requires **macOS 14 or later**. Choose Apple menu → **About This Mac** to check your macOS version and whether your Mac has an Apple chip or an Intel processor.
 
-[Watch the demos](https://dzmitryii.github.io/inv-viewer/) · [Release 1.14.0 and downloads](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.0) · [Connect MCP](mcp.md)
+[Watch the demos](https://dzmitryii.github.io/inv-viewer/) · [Release 1.14.1 and downloads](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.1) · [Connect MCP](mcp.md)
 
-The source build works on both architectures. Build and test CI passed on Apple Silicon and Intel; manual app checks were performed on Apple Silicon. Installation on a separate Intel Mac is not yet verified.
+Build locally for Apple Silicon or Intel. The native app was checked on Apple Silicon. [GitHub Actions](https://github.com/Dzmitryii/inv-viewer/actions/workflows/verify.yml) lists build and test results for both architectures.
 
 ## Build from source
 
@@ -69,19 +69,17 @@ English and Russian are available in **Язык / Language**. Changing language 
 
 To control the running app from Codex or another local client, continue with [MCP setup](mcp.md).
 
-## Prebuilt developer app
+## Verify the source archive
 
-The [1.14.0 release](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.0) includes an [Apple Silicon developer ZIP](https://github.com/Dzmitryii/inv-viewer/releases/download/v1.14.0/INV-Viewer-1.14.0-macOS-arm64-developer.zip). It is **arm64 only**, ad-hoc signed and **not notarized**. It is provided for development and testing; a standard notarized installer is not available yet.
+The [1.14.1 release](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.1) provides source code. Build it locally using the steps above. There is no prebuilt app for this release.
 
-On an Apple Silicon Mac, download and unzip the archive in Finder to find `INV Viewer.app`. macOS may block a downloaded ad-hoc app. If it does, use the source-build steps above. Intel users should build from source.
-
-To check the download, save [SHA256SUMS.txt](https://github.com/Dzmitryii/inv-viewer/releases/download/v1.14.0/SHA256SUMS.txt) beside the ZIP. From that folder, run:
+Download [INV-Viewer-1.14.1-source.zip](https://github.com/Dzmitryii/inv-viewer/releases/download/v1.14.1/INV-Viewer-1.14.1-source.zip) and [SHA256SUMS.txt](https://github.com/Dzmitryii/inv-viewer/releases/download/v1.14.1/SHA256SUMS.txt) to the same folder. From that folder, run the following command before unzipping.
 
 ```sh
-shasum -a 256 INV-Viewer-1.14.0-macOS-arm64-developer.zip
+shasum -a 256 -c SHA256SUMS.txt
 ```
 
-Compare the printed hash with the line for that filename in `SHA256SUMS.txt`.
+Check that the named ZIP reports `OK`. GitHub also generates its own source archives with different checksums.
 
 The [release process](../RELEASING.md) covers Developer ID signing, notarization and testing on another Mac.
 

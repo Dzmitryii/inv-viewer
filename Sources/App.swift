@@ -596,6 +596,10 @@ final class Viewer: NSObject, NSApplicationDelegate, NSWindowDelegate {
         view.onPlane = { [weak self] in self?.setPlane($0) }
         mpr.onSaveMeasurement = { [weak self] in self?.saveMeasurement() }
         panorama.onSaveMeasurement = { [weak self] in self?.saveMeasurement() }
+        panorama.onJawChange = { [weak self] in
+            self?.mcpImage = nil
+            self?.setActiveBookmark(nil)
+        }
         mpr.onOpen = { [weak self] in self?.load($0) }
         panorama.onSaveArch = { [weak self] jaw, arch in
             guard let self else { return false }

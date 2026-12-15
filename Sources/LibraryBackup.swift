@@ -97,8 +97,7 @@ struct LibraryBackup: Codable, Equatable {
                             $0.id == study.id || $0.link.fingerprint == study.link.fingerprint
                         }) {
                             guard existing.title == study.title, existing.date == study.date,
-                                  existing.link.fingerprint == study.link.fingerprint,
-                                  existing.link.dicomSeries == study.link.dicomSeries else {
+                                  existing.link.matchesStudy(in: study.link) else {
                                 throw BackupError.conflict(study.title)
                             }
                             // Keep the local security-scoped grant, which belongs to this Mac.

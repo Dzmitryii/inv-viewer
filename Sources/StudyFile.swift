@@ -26,7 +26,14 @@ enum StudyFile {
     static func inspectDICOM<T>(_ url: URL, inspect: (Data) throws -> T?) throws -> T? {
         try withRegularFile(url, candidateOnly: true) { file, size in
             var data = try file.read(upToCount: 132) ?? Data()
-            guard DICOM.hasPreamble(data) else { return nil }
+            guard DICOM.hasPreamble(data) else {
+                // Without a header we cannot safely assign a damaged member to
+                // a series. Only unidentified extensionless files may be ancillary.
+                if dicomExtensions.contains(url.pathExtension.lowercased()) {
+                    throw DICOMError.unreadableMember(url.lastPathComponent)
+                }
+                return nil
+            }
             var target = min(65_536, size)
             while true {
                 try Task.checkCancellation()

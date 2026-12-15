@@ -87,8 +87,25 @@ def verify(client, result_path):
         assert panorama != section and dimensions[1] == 300
         measured = client.state("measure", image_id=frame["image_id"], first=[0.45, 0.45], second=[0.55, 0.45])
         assert measured["distance_mm"] > 0
+        assert client.state("navigate", jaw=jaw)["distance_mm"] == measured["distance_mm"]
+        original = client.state("bookmark", action="save", name=f"Measured {jaw}", note="QA ruler")["bookmark"]
+        assert original["has_note"] and original["distance_mm"] == measured["distance_mm"]
+        other = "upper" if jaw == "lower" else "lower"
+        switched = client.state("navigate", jaw=other)
+        assert switched["view"] == "cross_section" and switched["jaw"] == other
+        assert "distance_mm" not in switched
+        saved = client.state("bookmark", action="save", name=f"Jaw change {other}")
+        assert "distance_mm" not in saved["bookmark"]
+        assert "distance_mm" not in client.state("navigate", jaw=jaw)
+        assert client.tool("measure", image_id=frame["image_id"], first=[0.45, 0.45], second=[0.55, 0.45])["isError"]
+        again, _, _ = client.image()
+        assert again["image_id"] != frame["image_id"] and "distance_mm" not in again
+        assert "distance_mm" not in client.state("bookmark", action="open", id=saved["bookmark"]["id"])
+        restored = client.state("bookmark", action="open", id=original["id"])
+        assert restored["jaw"] == jaw and restored["distance_mm"] == measured["distance_mm"]
+        assert client.tool("measure", image_id=again["image_id"], first=[0.45, 0.45], second=[0.55, 0.45])["isError"]
         assert client.state("set_view", view="panorama")["view"] == "panorama"
-    print("PASS · both arches, panoramas, detailed cross-sections and cross-section ruler", flush=True)
+    print("PASS · both arches, jaw changes clear rulers and stale image IDs, new bookmarks omit old measurements", flush=True)
 
     assert client.state("set_view", view="mpr")["view"] == "mpr"
     assert client.state("navigate", slice=180, mpr_plane="coronal")["active_plane"] == "coronal"

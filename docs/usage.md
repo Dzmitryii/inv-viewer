@@ -22,6 +22,8 @@ After opening a scan, choose **3D** or press ⌘4. A separate window lets you ke
 
 Choose a `.dcm`, `.dicom`, or `.ima` file, or select the entire CT export folder. The viewer looks inside nested folders and offers a choice when it finds multiple compatible CT series. Files inside the export may be extensionless. The viewer opens both single-file Enhanced CT volumes and classic CT stacks in patient position order. You can add either to a patient record.
 
+If a `.dcm`, `.dicom` or `.ima` file lacks the DICOM signature, the viewer identifies the file and stops opening the folder, even when a series was selected previously. Check the export or select a separate folder with a complete series. Missing files and damaged extensionless files cannot always be detected.
+
 Supported DICOM files use the Part 10 file wrapper, uncompressed Explicit or Implicit VR Little Endian, and monochrome 8-bit or 16-bit pixel containers with regular, axis-aligned patient geometry. Compressed transfer syntaxes and oblique or irregular acquisitions require a compatible export. This is an offline viewer for local files.
 
 ## Compatibility and scope
@@ -39,7 +41,7 @@ Use **Save measurement…** after placing both ruler points in MPR or an enlarge
 
 Enter numeric brightness and window width below the image. Option-drag horizontally to adjust window width and vertically to adjust brightness. Use **Presets** to reuse your values on other scans.
 
-## Reliability and backups (1.14)
+## Reliability and backups (1.14.1)
 
 **Cancel loading** or ⌘. stops opening a study or fitting its arches; the previous study stays open. Cancellation is cooperative: a running JPEG 2000 block may finish before its memory is released. Late results never replace the current study. Finish an arch before opening another study. Closing or quitting during an edit offers Save, Don't Save and Cancel; an incomplete curve cannot be saved.
 
@@ -49,5 +51,8 @@ Opening a single-file DICOM directly or through its series folder uses the same 
 
 **File → Create backup… / Restore backup…** transfers patient records, arches, bookmarks and measurements as a validated JSON file. **Scan pixels are not included**: copy the original scans separately and use **Relink scan…** on another Mac. Identical records are accepted and new records are added. Conflicting records abort the import without replacement; this is a merge, not a rollback to an older version. Close older viewer versions before importing. Prepared imports resume before subsequent store access after interruption. If recovery detects an intervening conflicting edit, it stops and preserves both the journal and existing files for recovery; do not delete them.
 
-See [the compatibility notes](compatibility.md) for tested samples and remaining device checks.
+Changing jaws in an enlarged section clears the ruler. Request a new MCP image before measuring again. Recheck measurements saved immediately after a jaw change through MCP in older versions.
 
+A backup may hold up to 4096 study documents within a 64 MiB total limit. A single DICOM file linked directly and the identical file linked through its series folder can be merged. The local link is kept. Two different explicit series identifiers still conflict.
+
+See [the compatibility notes](compatibility.md) for tested samples and remaining device checks.

@@ -12,6 +12,14 @@ struct ScanLink: Codable, Equatable, Sendable {
         return fileName
     }
 
+    func matchesStudy(in other: ScanLink) -> Bool {
+        guard fingerprint == other.fingerprint else { return false }
+        // Direct files have no folder selector. A one-file folder uses the
+        // same content digest, while a multi-file series uses a separate hash.
+        if let first = dicomSeries, let second = other.dicomSeries { return first == second }
+        return true
+    }
+
     static func make(_ url: URL, fingerprint: String, dicomSeries: String? = nil, seriesNumber: Int? = nil) throws -> ScanLink {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }

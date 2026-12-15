@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.1 (build 22)
+
+- Switching jaws in a detailed cross-section clears the old measurement and invalidates its MCP image ID. Reselecting the same jaw preserves the measurement.
+- Folder import stops and names the file if a DICOM extension is present but the Part 10 signature is missing.
+- Backup restore recognizes a byte-identical DICOM file linked directly or through its folder and keeps the local file permission.
+- Large imports and journal recovery keep a bounded number of files open while holding the store lock throughout the transaction.
+
 ## 1.14.0 (build 21)
 
 ### Added

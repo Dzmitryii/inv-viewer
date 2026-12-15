@@ -81,6 +81,7 @@ final class Panorama: NSStackView {
         }
     }
     var onSaveMeasurement: (() -> Void)?
+    var onJawChange: (() -> Void)?
     var onSaveArch: ((Int, SavedArch?) -> Bool)?
     var onMoveToMPR: ((SIMD3<Double>) -> Void)?
 
@@ -423,6 +424,7 @@ final class Panorama: NSStackView {
 
     func restore(_ saved: SavedPanorama) {
         closeDetail()
+        if saved.jaw != jawIndex { onJawChange?() }
         jaw.selectedSegment = saved.jaw
         bookmarkNodes = nodes[saved.jaw] == saved.arch.nodes ? nil : saved.arch.nodes
         axialPositions[saved.jaw] = saved.arch.axial
@@ -611,6 +613,10 @@ final class Panorama: NSStackView {
     }
 
     @objc private func selectJaw() {
+        // A detailed section may stay open across jaws, but its points belong
+        // to the previous curve, even when both curves have the same length.
+        clearDetailMeasurement()
+        onJawChange?()
         bookmarkNodes = nil
         draft = nil
         draggedNode = nil

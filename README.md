@@ -2,11 +2,13 @@
 
 INV Viewer opens dental CBCT scans on macOS. It reads supported InVivo `.inv` files and DICOM exports.
 
-[Watch the demos](https://dzmitryii.github.io/inv-viewer/) · [Release 1.14.0](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.0) · [Install on Mac](docs/install.md) · [MCP setup](docs/mcp.md) · [User guide](docs/usage.md) · [Русский](README.ru.md)
+[Watch the demos](https://dzmitryii.github.io/inv-viewer/) · [Release 1.14.1](https://github.com/Dzmitryii/inv-viewer/releases/tag/v1.14.1) · [Install on Mac](docs/install.md) · [MCP setup](docs/mcp.md) · [User guide](docs/usage.md) · [Русский](README.ru.md)
 
-macOS 14+. Build from source on Apple Silicon or Intel; the release also includes an Apple Silicon developer build. It is ad-hoc signed and not notarized.
+macOS 14+ · Apple Silicon and Intel · Source release. Build the app locally using the instructions below.
 
 [![INV Viewer showing a panorama, cross-sections, MPR and 3D](docs/assets/walkthrough.gif)](https://dzmitryii.github.io/inv-viewer/#product)
+
+Version 1.14.1 clears measurements when you switch jaws, reports damaged DICOM headers during folder import and improves backup recovery. [See all fixes](CHANGELOG.md).
 
 ## Viewing a scan
 
@@ -29,7 +31,7 @@ bash build.sh --verify
 open ".build/INV Viewer.app"
 ```
 
-The bootstrap script downloads a pinned OpenJPEG revision. The build script runs the tests and creates an ad-hoc signed app. Version **1.14.0 (build 21)** passed build and test CI on Apple Silicon and Intel. Native app checks were performed on Apple Silicon. A notarized download is not available yet; see [installation](docs/install.md) for details.
+The bootstrap script downloads a pinned OpenJPEG revision. The build script runs the tests and creates an ad-hoc signed app. Version **1.14.1 (build 22)** was tested locally on Apple Silicon. See [GitHub Actions](https://github.com/Dzmitryii/inv-viewer/actions/workflows/verify.yml) for both macOS build jobs and [compatibility](docs/compatibility.md) for the test scope.
 
 ## MCP
 

@@ -22,7 +22,7 @@ struct LocalDocument<Value: Codable & Equatable> {
         let data = try JSONEncoder().encode(value)
         guard data.count <= limit else { throw StudyStoreError.invalid }
         try StoreAccess.locked(StoreAccess.root(for: file)) {
-            try StoreAccess.withFileLocks([file.appendingPathExtension("lock")]) {
+            try StoreAccess.withFileLock(file.appendingPathExtension("lock")) {
                 guard try readUnlocked(default: empty, valid: valid) == previous else { throw StudyStoreError.changed }
                 try StoreAccess.atomicWrite(data, to: file)
             }

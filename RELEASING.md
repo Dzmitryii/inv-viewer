@@ -17,9 +17,15 @@ Run `bash build.sh --verify`. The audit fixtures cover one-file DICOM identity a
 
 In an isolated bundle/profile, repeat: paste/select-all in bookmark fields; export a rotated active 3D view and inspect the saved PNG; cancel loading with an existing study and verify it stays unchanged after the worker finishes; close and quit with complete/incomplete arches, exercise Save/Don't Save/Cancel; export/import backup, restart and reopen bookmarks; add/relink a synthetic library record. Keep private scan/reference paths and native artifacts outside source control. Close older builds during import. Run the existing live and disconnected MCP acceptance only in an explicitly opted-in isolated profile; it is not part of the headless suite. Record exact build/version and actual hardware in the acceptance report.
 
+## 1.14.1 regression acceptance
+
+Run the standard build. It exercises a 4096-document restore and partial journal recovery in a child process limited to 256 open files. Verify that a late conflict preserves both the pending journal and every existing document. Test direct and folder relinks in both directions and check that mismatched explicit series are still rejected.
+
+In the isolated MCP test, change jaws in both directions without leaving the enlarged section. Confirm the new bookmark has no distance and the old image ID remains invalid after switching back. Check the PNG export with a controlled synthetic section. When opening a folder with a damaged named DICOM member, confirm the error identifies it and leaves the prior study available.
+
 ## Demonstration/package checks
 
-Run `python3 Tests/CaptureDemo.py` to check that media capture rejects a different app version/build before creating output or launching it. Confirm the packaged `Info.plist` is 1.14.0 (21), verify the demo header, inspect the media terms and README links, and exclude `.build`, `__pycache__`, local evidence and patient data from the source archive. Check the videos in a browser before publication.
+Run `python3 Tests/CaptureDemo.py` to check that media capture rejects a different app version/build before creating output or launching it. Confirm the packaged `Info.plist` is 1.14.1 (22), verify the demo header, inspect the media terms and README links, and exclude `.build`, `__pycache__`, local evidence and patient data from the source archive. Check the videos in a browser before publication.
 
 Before packaging, confirm that image file extensions match their formats and inspect image and video metadata for identifying information.
 

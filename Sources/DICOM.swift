@@ -2,14 +2,17 @@ import Foundation
 import CryptoKit
 import simd
 
-enum DICOMError: LocalizedError {
+enum DICOMError: LocalizedError, Equatable {
     case unsupported, transferSyntax, damaged, geometry, emptyFolder, missingSeries
+    case unreadableMember(String)
 
     var errorDescription: String? {
         switch self {
         case .unsupported: String(localized: "Поддерживаются DICOM КТ с несжатыми монохромными данными.")
         case .transferSyntax: String(localized: "Этот способ кодирования DICOM не поддерживается. Экспортируйте серию как несжатый Little Endian DICOM.")
         case .damaged: String(localized: "Файл DICOM повреждён или не содержит полный объём пикселей.")
+        case .unreadableMember(let name):
+            String(localized: "Не удалось прочитать заголовок DICOM в файле «\(name)». Серия может быть неполной. Проверьте экспорт или выберите папку с полной серией.")
         case .geometry: String(localized: "Геометрия DICOM неполная, наклонная или неравномерная. Объём не открыт, чтобы сохранить корректный масштаб и стороны.")
         case .emptyFolder: String(localized: "В этой папке нет подходящей серии DICOM.")
         case .missingSeries: String(localized: "Сохранённая серия DICOM не найдена в выбранной папке.")
